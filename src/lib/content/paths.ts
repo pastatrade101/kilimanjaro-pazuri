@@ -171,8 +171,17 @@ export function listPaths(source: unknown, prefix = ''): ListShape[] {
 	return out;
 }
 
-/** Reads the array a path points at, or undefined if there is none. */
+/**
+ * Reads the array a path points at, or undefined if there is none.
+ *
+ * A path that is not a string is treated as "no such path" rather than
+ * throwing. The caller's job is to answer whether something is there, and a
+ * malformed row in `content_lists` once took the whole site down with a
+ * TypeError here — a 500 on every page, because every page reads content.
+ */
 export function readPath(source: unknown, path: string): unknown {
+	if (typeof path !== 'string' || path === '') return undefined;
+
 	let node: unknown = source;
 	for (const part of path.split('.')) {
 		if (node === null || typeof node !== 'object') return undefined;
@@ -183,8 +192,10 @@ export function readPath(source: unknown, path: string): unknown {
 	return node;
 }
 
-/** Replaces the array a path points at. */
+/** Replaces the array a path points at. Refuses a path that is not one. */
 export function writePath(target: unknown, path: string, value: unknown): boolean {
+	if (typeof path !== 'string' || path === '') return false;
+
 	const parts = path.split('.');
 	let node: unknown = target;
 

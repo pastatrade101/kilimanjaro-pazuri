@@ -3,6 +3,7 @@
 	import Seo from '$lib/components/Seo.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import RoomCard from '$lib/components/RoomCard.svelte';
+	import AvailabilityCalendar from '$lib/components/AvailabilityCalendar.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -21,13 +22,6 @@
 	let checkOut = $state('');
 	let quote = $state<{ available: boolean; nights: number; totalUsd: number } | null>(null);
 	let checking = $state(false);
-
-	/** The night after arrival is the earliest a guest can leave. */
-	const minCheckOut = $derived(
-		checkIn
-			? new Date(Date.parse(checkIn + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10)
-			: data.from
-	);
 
 	/*
 	 * Advisory only — the booking itself is settled by the database. This runs
@@ -191,19 +185,18 @@
 									</div>
 								</div>
 
-								<div class="kp-field-row">
-									<div class="kp-field">
-										<label for="bk-in">Arrival</label>
-										<input id="bk-in" type="date" name="check_in" required bind:value={checkIn}
-											min={data.from} max={data.until} />
-										{#if issues.check_in}<span class="kp-form__error">{issues.check_in}</span>{/if}
-									</div>
-									<div class="kp-field">
-										<label for="bk-out">Departure</label>
-										<input id="bk-out" type="date" name="check_out" required bind:value={checkOut}
-											min={minCheckOut} max={data.until} />
-										{#if issues.check_out}<span class="kp-form__error">{issues.check_out}</span>{/if}
-									</div>
+								<div class="kp-field">
+									<span class="kp-field__legend">Your nights</span>
+									<AvailabilityCalendar
+										closed={data.closed}
+										from={data.from}
+										until={data.until}
+										rate={room.rate_usd}
+										bind:checkIn
+										bind:checkOut
+									/>
+									{#if issues.check_in}<span class="kp-form__error">{issues.check_in}</span>{/if}
+									{#if issues.check_out}<span class="kp-form__error">{issues.check_out}</span>{/if}
 								</div>
 
 								{#if checking}
@@ -238,9 +231,15 @@
 								<button
 									type="submit"
 									class="kp-btn kp-btn--primary kp-booking__submit"
-									disabled={quote ? !quote.available : false}
+									disabled={!checkIn || !checkOut || (quote ? !quote.available : false)}
 								>
-									{quote && !quote.available ? 'Those nights are taken' : 'Request these dates'}
+									{#if !checkIn || !checkOut}
+										Choose your nights
+									{:else if quote && !quote.available}
+										Those nights are taken
+									{:else}
+										Request these dates
+									{/if}
 								</button>
 								<p class="kp-booking__terms">
 									No payment is taken now. We hold your dates and confirm by email; you settle

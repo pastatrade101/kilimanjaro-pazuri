@@ -48,6 +48,15 @@
 
 {#if form?.error}
 	<div class="kp-alert kp-alert--bad" role="alert">{form.error}</div>
+{:else if form?.created}
+	<div class="kp-alert kp-alert--ok" role="status">
+		Booked — reference <strong>{form.created}</strong>. Those nights are now closed on the
+		website.{#if form.emailed} The guest has been emailed a confirmation.{/if}
+	</div>
+{:else if form?.moved}
+	<div class="kp-alert kp-alert--ok" role="status">Moved to the new dates.</div>
+{:else if form?.blocked}
+	<div class="kp-alert kp-alert--ok" role="status">Those nights are closed off.</div>
 {/if}
 
 <div class="row gutter-y-30 mb-4">
@@ -77,6 +86,89 @@
 		</a>
 	{/each}
 </div>
+
+<!--
+	A booking the villa took itself, by telephone, WhatsApp or at the door.
+
+	Same table as a website booking, so the overlap constraint covers both: this
+	closes the nights on the public calendar straight away, and it cannot be
+	saved on top of a stay that is already held.
+-->
+<details class="kp-admin__block mb-3">
+	<summary>Add a booking we took ourselves</summary>
+	<form method="POST" action="?/create" use:enhance class="kp-form kp-admin__block__form">
+		<div class="kp-field-row">
+			<div class="kp-field">
+				<label for="ab-room">Room</label>
+				<select id="ab-room" name="room" required>
+					{#each data.rooms as room (room.slug)}
+						<option value={room.slug}>{room.name} — ${room.rate_usd}/night</option>
+					{/each}
+				</select>
+			</div>
+			<div class="kp-field">
+				<label for="ab-in">Arrival</label>
+				<input id="ab-in" type="date" name="check_in" required />
+			</div>
+			<div class="kp-field">
+				<label for="ab-out">Departure</label>
+				<input id="ab-out" type="date" name="check_out" required />
+			</div>
+		</div>
+
+		<div class="kp-field-row">
+			<div class="kp-field">
+				<label for="ab-name">Guest name</label>
+				<input id="ab-name" type="text" name="name" required maxlength="120" />
+			</div>
+			<div class="kp-field">
+				<label for="ab-guests">Guests</label>
+				<input id="ab-guests" type="number" name="guests" min="1" max="20" value="2" required />
+			</div>
+		</div>
+
+		<div class="kp-field-row">
+			<div class="kp-field">
+				<label for="ab-email">Email <span class="kp-field__hint">optional</span></label>
+				<input id="ab-email" type="email" name="email" maxlength="200" />
+			</div>
+			<div class="kp-field">
+				<label for="ab-phone">Telephone or WhatsApp</label>
+				<input id="ab-phone" type="tel" name="phone" maxlength="40" />
+			</div>
+		</div>
+
+		<div class="kp-field-row">
+			<div class="kp-field">
+				<label for="ab-rate">
+					Rate per night <span class="kp-field__hint">blank uses the room rate</span>
+				</label>
+				<input id="ab-rate" type="number" name="rate" min="0" step="1" placeholder="e.g. 85" />
+			</div>
+			<div class="kp-field">
+				<label for="ab-status">Status</label>
+				<select id="ab-status" name="status">
+					<option value="confirmed">Confirmed</option>
+					<option value="pending">Pending — not settled yet</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="kp-field">
+			<label for="ab-message">Note <span class="kp-field__hint">optional</span></label>
+			<input id="ab-message" type="text" name="message" placeholder="Paying cash on arrival, late check-in…" />
+		</div>
+
+		<!-- Deliberately off by default: the owner has usually just told this
+		     guest on the telephone that they are booked. -->
+		<label class="kp-check">
+			<input type="checkbox" name="notify" />
+			Email the guest a confirmation (needs an email address)
+		</label>
+
+		<button type="submit" class="kp-btn kp-btn--primary">Save this booking</button>
+	</form>
+</details>
 
 <!--
 	Taking nights off sale. It writes into the same table as a booking, so the
@@ -135,6 +227,9 @@
 								<span class="d-block kp-badge">blocked</span>
 							{:else}
 								<span class="d-block kp-badge">{booking.created_at}</span>
+								<span class="d-block kp-badge">
+									{booking.source === 'admin' ? 'taken by us' : 'from the website'}
+								</span>
 							{/if}
 						</td>
 						<td>{booking.room_name ?? booking.room_slug}</td>
@@ -174,6 +269,25 @@
 						</td>
 						<td>
 							<span class="d-block kp-badge">{booking.status}</span>
+
+							<!-- Shifting a stay is the commonest change of all; the
+							     constraint refuses a move onto held nights. -->
+							<details class="kp-admin__move">
+								<summary>Move</summary>
+								<form method="POST" action="?/move" use:enhance class="kp-admin__move__form">
+									<input type="hidden" name="id" value={booking.id} />
+									<label for="mv-in-{booking.id}">Arrival</label>
+									<input id="mv-in-{booking.id}" type="date" name="check_in"
+										value={booking.check_in} required />
+									<label for="mv-out-{booking.id}">Departure</label>
+									<input id="mv-out-{booking.id}" type="date" name="check_out"
+										value={booking.check_out} required />
+									<button type="submit" class="kp-btn kp-btn--outline kp-btn--small">
+										Save dates
+									</button>
+								</form>
+							</details>
+
 							{#if booking.kind === 'block'}
 								<form method="POST" action="?/unblock" use:enhance>
 									<input type="hidden" name="id" value={booking.id} />

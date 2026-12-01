@@ -21,6 +21,8 @@ export type Booking = {
 	total_usd: number;
 	status: BookingStatus;
 	note: string;
+	source: 'web' | 'admin';
+	taken_by: string;
 	created_at: string;
 };
 
@@ -127,11 +129,11 @@ export async function createBooking(input: {
 			await sql`
 				INSERT INTO bookings
 					(reference, kind, room_slug, check_in, check_out, guests,
-					 guest_name, email, phone, message, rate_usd, total_usd, status)
+					 guest_name, email, phone, message, rate_usd, total_usd, status, source)
 				VALUES
 					(${reference}, 'booking', ${input.roomSlug}, ${input.checkIn}, ${input.checkOut},
 					 ${input.guests}, ${input.name}, ${input.email}, ${input.phone ?? null},
-					 ${input.message ?? ''}, ${room.rate_usd}, ${total}, 'pending')
+					 ${input.message ?? ''}, ${room.rate_usd}, ${total}, 'pending', 'web')
 			`;
 			return { reference, total, nights: stay };
 		} catch (error) {
@@ -158,10 +160,10 @@ export async function blockNights(input: {
 	try {
 		await sql`
 			INSERT INTO bookings
-				(reference, kind, room_slug, check_in, check_out, guests, message, status)
+				(reference, kind, room_slug, check_in, check_out, guests, message, status, source)
 			VALUES
 				(${reference}, 'block', ${input.roomSlug}, ${input.from}, ${input.to}, 1,
-				 ${input.reason ?? ''}, 'blocked')
+				 ${input.reason ?? ''}, 'blocked', 'admin')
 		`;
 		return reference;
 	} catch (error) {
@@ -178,7 +180,7 @@ export async function listBookings(status?: BookingStatus): Promise<Booking[]> {
 		       to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
 		       (b.check_out - b.check_in) AS nights,
 		       b.guests, b.guest_name, b.email, b.phone, b.message,
-		       b.rate_usd, b.total_usd, b.status, b.note,
+		       b.rate_usd, b.total_usd, b.status, b.note, b.source, b.taken_by,
 		       to_char(b.created_at, 'YYYY-MM-DD HH24:MI') AS created_at
 		  FROM bookings b
 		  LEFT JOIN rooms r ON r.slug = b.room_slug
@@ -229,11 +231,223 @@ export async function getBooking(id: number): Promise<Booking | undefined> {
 		       to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
 		       (b.check_out - b.check_in) AS nights,
 		       b.guests, b.guest_name, b.email, b.phone, b.message,
-		       b.rate_usd, b.total_usd, b.status, b.note,
+		       b.rate_usd, b.total_usd, b.status, b.note, b.source, b.taken_by,
 		       to_char(b.created_at, 'YYYY-MM-DD HH24:MI') AS created_at
 		  FROM bookings b
 		  LEFT JOIN rooms r ON r.slug = b.room_slug
 		 WHERE b.id = ${id}
 	`;
 	return row ? { ...row, id: Number(row.id), nights: Number(row.nights) } : undefined;
+}
+
+/* ------------------------------------------------------------------------- *
+ * The owner's side of the diary
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Every individual night a room is unavailable, as plain ISO dates.
+ *
+ * The calendar on the room page needs to close a day before anyone clicks it,
+ * and a list of days is what a grid of days can use directly. Derived from the
+ * same rows and the same statuses the overlap constraint enforces, so what the
+ * guest sees closed is exactly what the database would refuse.
+ *
+ * A stay occupies `[check_in, check_out)` — the departure morning is free for
+ * the next arrival — so `check_out - 1` is the last night it actually holds.
+ */
+export async function closedNights(
+	roomSlug: string,
+	from: string,
+	to: string
+): Promise<string[]> {
+	const sql = await dbReady();
+	const rows = await sql<{ day: string }[]>`
+		SELECT DISTINCT to_char(d::date, 'YYYY-MM-DD') AS day
+		  FROM bookings b
+		  CROSS JOIN generate_series(b.check_in, b.check_out - 1, interval '1 day') AS d
+		 WHERE b.room_slug = ${roomSlug}
+		   AND b.status = ANY(${HOLDING})
+		   AND b.check_out > ${from}::date
+		   AND b.check_in  < ${to}::date
+		 ORDER BY day
+	`;
+	return rows.map((r) => r.day);
+}
+
+export type DiaryNight = {
+	room_slug: string;
+	day: string;
+	reference: string;
+	kind: 'booking' | 'block';
+	status: BookingStatus;
+	label: string;
+};
+
+/** Every held night across every room in a window, for the owner's month view. */
+export async function diary(from: string, to: string): Promise<DiaryNight[]> {
+	const sql = await dbReady();
+	return sql<DiaryNight[]>`
+		SELECT b.room_slug,
+		       to_char(d::date, 'YYYY-MM-DD') AS day,
+		       b.reference,
+		       b.kind,
+		       b.status,
+		       COALESCE(NULLIF(b.guest_name, ''), NULLIF(b.message, ''), 'Closed') AS label
+		  FROM bookings b
+		  CROSS JOIN generate_series(b.check_in, b.check_out - 1, interval '1 day') AS d
+		 WHERE b.status = ANY(${HOLDING})
+		   AND b.check_out > ${from}::date
+		   AND b.check_in  < ${to}::date
+		 ORDER BY b.room_slug, day
+	`;
+}
+
+/** The rooms with nothing on them for the whole span, for an availability search. */
+export async function freeRooms(checkIn: string, checkOut: string): Promise<string[]> {
+	const sql = await dbReady();
+	const rows = await sql<{ slug: string }[]>`
+		SELECT r.slug
+		  FROM rooms r
+		 WHERE r.is_available
+		   AND NOT EXISTS (
+		       SELECT 1 FROM bookings b
+		        WHERE b.room_slug = r.slug
+		          AND b.status = ANY(${HOLDING})
+		          AND daterange(b.check_in, b.check_out, '[)')
+		           && daterange(${checkIn}::date, ${checkOut}::date, '[)')
+		   )
+		 ORDER BY r.position, r.slug
+	`;
+	return rows.map((r) => r.slug);
+}
+
+/**
+ * A booking the owner took themselves — telephone, WhatsApp, or someone at
+ * the door. It goes in the same table as a web booking and is therefore held
+ * by the same constraint: the owner cannot write over a guest's nights, and a
+ * guest cannot book over this.
+ *
+ * Differences from the public path, all of them deliberate:
+ *  - an email address is optional, because a telephone booking often has none;
+ *  - the rate can be overridden, because the owner gives discounts;
+ *  - it defaults to `confirmed`, because the owner is the person who would
+ *    otherwise be confirming it;
+ *  - past dates are allowed, so the diary can be brought up to date.
+ */
+export async function createAdminBooking(input: {
+	roomSlug: string;
+	checkIn: string;
+	checkOut: string;
+	guests: number;
+	name: string;
+	email?: string | null;
+	phone?: string | null;
+	message?: string | null;
+	rateUsd?: number | null;
+	status?: Extract<BookingStatus, 'pending' | 'confirmed'>;
+	takenBy?: string;
+}): Promise<{ reference: string; total: number; nights: number }> {
+	const sql = await dbReady();
+
+	const [room] = await sql<{ rate_usd: number }[]>`
+		SELECT rate_usd FROM rooms WHERE slug = ${input.roomSlug}
+	`;
+	if (!room) throw new Error('Unknown room.');
+
+	// An override of 0 is meaningful — a complimentary stay — so only null and
+	// undefined fall back to the room's rate.
+	const rate = input.rateUsd ?? room.rate_usd;
+	const stay = nights(input.checkIn, input.checkOut);
+	const total = rate * stay;
+	const status = input.status ?? 'confirmed';
+
+	for (let attempt = 0; attempt < 5; attempt++) {
+		const reference = newReference();
+		try {
+			await sql`
+				INSERT INTO bookings
+					(reference, kind, room_slug, check_in, check_out, guests,
+					 guest_name, email, phone, message, rate_usd, total_usd,
+					 status, source, taken_by)
+				VALUES
+					(${reference}, 'booking', ${input.roomSlug}, ${input.checkIn}, ${input.checkOut},
+					 ${input.guests}, ${input.name}, ${input.email || null}, ${input.phone || null},
+					 ${input.message ?? ''}, ${rate}, ${total},
+					 ${status}, 'admin', ${input.takenBy ?? ''})
+			`;
+			return { reference, total, nights: stay };
+		} catch (error) {
+			const code = (error as { code?: string }).code;
+			if (code === '23P01') throw new DatesTakenError();
+			if (code === '23505' && attempt < 4) continue;
+			throw error;
+		}
+	}
+	throw new Error('Could not allocate a booking reference.');
+}
+
+/**
+ * Moves or amends an existing entry. Whatever is passed is changed and the
+ * rest is left alone; the total is recomputed whenever the rate or the dates
+ * move, so it can never disagree with them.
+ *
+ * Changing dates can collide with another booking. As everywhere else, the
+ * exclusion constraint decides that, not a check performed beforehand.
+ */
+export async function editBooking(
+	id: number,
+	patch: {
+		checkIn?: string;
+		checkOut?: string;
+		guests?: number;
+		rateUsd?: number;
+		guestName?: string;
+		email?: string | null;
+		phone?: string | null;
+		message?: string;
+		note?: string;
+	}
+): Promise<void> {
+	const sql = await dbReady();
+
+	const [current] = await sql<
+		{ check_in: string; check_out: string; rate_usd: number }[]
+	>`
+		SELECT to_char(check_in, 'YYYY-MM-DD') AS check_in,
+		       to_char(check_out, 'YYYY-MM-DD') AS check_out,
+		       rate_usd
+		  FROM bookings WHERE id = ${id}
+	`;
+	if (!current) throw new Error('That booking is no longer there.');
+
+	const checkIn = patch.checkIn ?? current.check_in;
+	const checkOut = patch.checkOut ?? current.check_out;
+	const rate = patch.rateUsd ?? current.rate_usd;
+	const total = rate * nights(checkIn, checkOut);
+
+	try {
+		await sql`
+			UPDATE bookings SET
+				check_in   = ${checkIn},
+				check_out  = ${checkOut},
+				rate_usd   = ${rate},
+				total_usd  = ${total},
+				guests     = COALESCE(${patch.guests ?? null}, guests),
+				guest_name = COALESCE(${patch.guestName ?? null}, guest_name),
+				-- A CASE on a plain boolean, because these two are the only
+				-- fields that can legitimately be set back to nothing, and
+				-- COALESCE cannot tell "leave it" from "clear it".
+				email      = CASE WHEN ${patch.email !== undefined}
+				                  THEN ${patch.email || null}::text ELSE email END,
+				phone      = CASE WHEN ${patch.phone !== undefined}
+				                  THEN ${patch.phone || null}::text ELSE phone END,
+				message    = COALESCE(${patch.message ?? null}, message),
+				note       = COALESCE(${patch.note ?? null}, note),
+				updated_at = now()
+			 WHERE id = ${id}
+		`;
+	} catch (error) {
+		if ((error as { code?: string }).code === '23P01') throw new DatesTakenError();
+		throw error;
+	}
 }

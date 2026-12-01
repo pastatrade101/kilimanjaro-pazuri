@@ -8,6 +8,7 @@
 	const links = [
 		{ href: '/admin', label: 'Enquiries' },
 		{ href: '/admin/bookings', label: 'Bookings' },
+		{ href: '/admin/calendar', label: 'Diary' },
 		{ href: '/admin/rooms', label: 'Rooms and rates' },
 		{ href: '/admin/content', label: 'Pages and copy' },
 		{ href: '/admin/gallery', label: 'Gallery' }

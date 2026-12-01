@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { getRoom, listAvailableRooms, listRoomImages } from '$lib/server/repo';
 import { validateBooking, type Issues } from '$lib/server/validate';
 import { limitEnquiries } from '$lib/server/ratelimit';
-import { createBooking, takenSpans, today, DatesTakenError } from '$lib/server/bookings';
+import { createBooking, closedNights, today, DatesTakenError } from '$lib/server/bookings';
 import {
 	sendInBackground,
 	ownerAlert,
@@ -33,9 +33,13 @@ export const load: PageServerLoad = async ({ params }) => {
 		room,
 		others,
 		images: await listRoomImages(params.slug),
-		// The form greys these out before the guest picks, rather than letting
-		// them fill the whole thing in and then be told no.
-		taken: await takenSpans(params.slug, from, addDays(from, HORIZON_DAYS)),
+		/*
+		 * Every night already gone, as plain dates. The calendar shuts these
+		 * before the guest clicks, rather than letting them fill the whole form
+		 * in and then be told no. Same rows and same statuses the overlap
+		 * constraint uses, so the grid and the database always agree.
+		 */
+		closed: await closedNights(params.slug, from, addDays(from, HORIZON_DAYS)),
 		from,
 		until: addDays(from, HORIZON_DAYS)
 	};

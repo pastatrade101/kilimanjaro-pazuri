@@ -6119,3 +6119,475 @@ img {
 .kp-admin__block__form {
 	margin-top: 16px;
 }
+
+/* ===================================================================== *
+ * Availability calendar
+ *
+ * Mobile first: one month, full width, touch targets no smaller than
+ * 40px. The second month appears from 768px, where there is room for it.
+ * ===================================================================== */
+
+.kp-cal {
+	border: 1px solid var(--zoomvilla-border-color);
+	border-radius: 10px;
+	background: var(--kp-paper);
+	padding: 14px;
+	/*
+	 * The second month appears on the calendar's own width, not the window's.
+	 * This sits in a booking sidebar that stays about 480px however wide the
+	 * screen gets, so a viewport breakpoint put two 220px months side by side
+	 * on a large desktop — narrower than the single month on a phone.
+	 */
+	container-type: inline-size;
+}
+
+.kp-cal__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.kp-cal__prompt {
+	margin: 0;
+	text-align: center;
+	font-size: 15px;
+	color: var(--kp-ink);
+}
+
+.kp-cal__prompt strong {
+	color: var(--kp-primary);
+}
+
+.kp-cal__nav {
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	border: 1px solid var(--zoomvilla-border-color);
+	border-radius: 8px;
+	background: var(--kp-tint);
+	color: var(--kp-primary);
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.kp-cal__nav:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.kp-cal__months {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 22px;
+}
+
+/* Hidden until there is width for it; see the 768px block below. */
+.kp-cal__month--second {
+	display: none;
+}
+
+.kp-cal__name {
+	margin: 0 0 6px;
+	text-align: center;
+	font-weight: 600;
+	color: var(--kp-primary);
+}
+
+.kp-cal__week,
+.kp-cal__grid {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 2px;
+}
+
+.kp-cal__dow {
+	text-align: center;
+	font-size: 11px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--zoomvilla-text);
+	text-decoration: none;
+	border: 0;
+}
+
+.kp-cal__day {
+	/*
+	 * Height only. With `aspect-ratio` as well, a 40px height floor became a
+	 * 40px width floor too, and seven of those overflowed the card on a phone.
+	 */
+	min-height: 42px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	background: var(--kp-tint);
+	color: var(--kp-primary-deep);
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+
+.kp-cal__day--blank {
+	background: none;
+	cursor: default;
+}
+
+.kp-cal__day--free:hover:not(:disabled) {
+	background: var(--kp-sky);
+}
+
+/* A night that is gone. Struck through, not merely pale: colour alone must
+   not be the only thing carrying "you cannot have this". */
+.kp-cal__day--closed,
+.kp-cal__day:disabled {
+	background: repeating-linear-gradient(
+		135deg,
+		#eef4f8,
+		#eef4f8 4px,
+		#e1ebf2 4px,
+		#e1ebf2 8px
+	);
+	color: #9fb2c2;
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+.kp-cal__day--out {
+	background: none;
+	color: #c3d1dc;
+	text-decoration: none;
+	cursor: not-allowed;
+}
+
+.kp-cal__day--start,
+.kp-cal__day--end {
+	background: var(--kp-primary);
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.kp-cal__day--inside {
+	background: var(--kp-sky);
+	color: var(--kp-primary-deep);
+	text-decoration: none;
+}
+
+.kp-cal__day:focus-visible {
+	outline: 2px solid var(--kp-primary);
+	outline-offset: 1px;
+}
+
+.kp-cal__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid var(--zoomvilla-border-color);
+	font-size: 12px;
+	color: var(--zoomvilla-text);
+}
+
+.kp-cal__key {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.kp-cal__swatch {
+	width: 13px;
+	height: 13px;
+	border-radius: 3px;
+	display: inline-block;
+}
+
+.kp-cal__swatch--free {
+	background: var(--kp-tint);
+	border: 1px solid var(--zoomvilla-border-color);
+}
+
+.kp-cal__swatch--closed {
+	background: repeating-linear-gradient(135deg, #eef4f8, #eef4f8 3px, #e1ebf2 3px, #e1ebf2 6px);
+	border: 1px solid #d6e3ec;
+}
+
+.kp-cal__swatch--stay {
+	background: var(--kp-primary);
+}
+
+.kp-cal__clear {
+	margin-left: auto;
+	border: 0;
+	background: none;
+	padding: 0;
+	color: var(--kp-accent-text, #35658a);
+	text-decoration: underline;
+	cursor: pointer;
+	font-size: 12px;
+}
+
+@container (min-width: 620px) {
+	.kp-cal__months {
+		grid-template-columns: 1fr 1fr;
+		gap: 26px;
+	}
+
+	.kp-cal__month--second {
+		display: block;
+	}
+
+	.kp-cal__day {
+		min-height: 38px;
+	}
+}
+
+@media (min-width: 768px) {
+	.kp-cal {
+		padding: 18px;
+	}
+}
+
+/* The calendar stands in for a labelled input, so it needs the same heading. */
+.kp-field__legend {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--kp-primary);
+}
+
+/* Admin: the hint beside an optional field label, and the move-dates panel. */
+.kp-field__hint {
+	font-weight: 400;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--zoomvilla-text);
+}
+
+.kp-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 4px 0 14px;
+	font-size: 14px;
+	color: var(--kp-ink);
+	cursor: pointer;
+}
+
+.kp-admin__move {
+	margin-top: 6px;
+	font-size: 12px;
+}
+
+.kp-admin__move > summary {
+	cursor: pointer;
+	color: var(--kp-accent-text, #35658a);
+}
+
+.kp-admin__move__form {
+	display: grid;
+	gap: 4px;
+	margin-top: 8px;
+	min-width: 150px;
+}
+
+.kp-admin__move__form label {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--zoomvilla-text);
+}
+
+.kp-admin__move__form input {
+	width: 100%;
+	padding: 5px 7px;
+	border: 1px solid var(--zoomvilla-border-color);
+	border-radius: 6px;
+	font-size: 12px;
+}
+
+/* ===================================================================== *
+ * Admin diary — rooms down, nights across
+ * ===================================================================== */
+
+.kp-diary__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 6px;
+}
+
+.kp-diary__month {
+	margin: 0;
+	font-size: 22px;
+	color: var(--kp-primary);
+}
+
+.kp-diary__summary {
+	margin: 0 0 16px;
+	font-size: 13px;
+	color: var(--zoomvilla-text);
+}
+
+.kp-diary__scroll {
+	overflow-x: auto;
+	border: 1px solid var(--zoomvilla-border-color);
+	border-radius: 10px;
+	background: var(--kp-paper);
+}
+
+.kp-diary {
+	border-collapse: collapse;
+	font-size: 12px;
+}
+
+.kp-diary th,
+.kp-diary td {
+	border: 1px solid #e8f0f6;
+	padding: 0;
+}
+
+/* The room name stays put while the month scrolls under it. */
+.kp-diary__room {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background: var(--kp-tint);
+	text-align: left;
+	padding: 7px 12px;
+	white-space: nowrap;
+	font-weight: 600;
+	color: var(--kp-primary-deep);
+}
+
+.kp-diary__dayhead {
+	width: 26px;
+	padding: 6px 0;
+	text-align: center;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--zoomvilla-text);
+	background: var(--kp-paper);
+}
+
+.kp-diary__dayhead--weekend {
+	background: #f7fbfd;
+}
+
+.kp-diary__dayhead--today {
+	background: var(--kp-primary);
+	color: #fff;
+}
+
+.kp-diary__cell {
+	width: 26px;
+	height: 30px;
+	text-align: center;
+	background: var(--kp-paper);
+}
+
+.kp-diary__cell--weekend {
+	background: #f7fbfd;
+}
+
+.kp-diary__mark {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 30px;
+	color: transparent;
+}
+
+.kp-diary__cell--booking {
+	background: var(--kp-primary);
+}
+
+.kp-diary__cell--booking .kp-diary__mark {
+	color: #fff;
+}
+
+.kp-diary__cell--pending {
+	background: var(--kp-sky);
+}
+
+.kp-diary__cell--pending .kp-diary__mark {
+	color: var(--kp-primary-deep);
+}
+
+.kp-diary__cell--block {
+	background: repeating-linear-gradient(
+		135deg,
+		#dde8f0,
+		#dde8f0 4px,
+		#cfdde8 4px,
+		#cfdde8 8px
+	);
+}
+
+.kp-diary__cell--block .kp-diary__mark {
+	color: #5a7288;
+}
+
+.kp-diary__sold {
+	padding: 6px 10px;
+	text-align: center;
+	font-weight: 600;
+	background: var(--kp-tint);
+	color: var(--kp-primary-deep);
+}
+
+.kp-diary__key {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	margin-top: 14px;
+	font-size: 12px;
+	color: var(--zoomvilla-text);
+}
+
+.kp-diary__key span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.kp-diary__key a {
+	margin-left: auto;
+	color: var(--kp-accent-text, #35658a);
+}
+
+.kp-diary__swatch {
+	width: 13px;
+	height: 13px;
+	border-radius: 3px;
+	display: inline-block;
+	border: 1px solid var(--zoomvilla-border-color);
+}
+
+.kp-diary__swatch--free {
+	background: var(--kp-paper);
+}
+
+.kp-diary__swatch--booking {
+	background: var(--kp-primary);
+}
+
+.kp-diary__swatch--pending {
+	background: var(--kp-sky);
+}
+
+.kp-diary__swatch--block {
+	background: repeating-linear-gradient(135deg, #dde8f0, #dde8f0 3px, #cfdde8 3px, #cfdde8 6px);
+}

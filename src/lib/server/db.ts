@@ -7,6 +7,7 @@ import schema0002 from '../../../supabase/migrations/0002_content.sql?raw';
 import schema0003 from '../../../supabase/migrations/0003_lists.sql?raw';
 import schema0004 from '../../../supabase/migrations/0004_room_images.sql?raw';
 import schema0005 from '../../../supabase/migrations/0005_bookings.sql?raw';
+import schema0006 from '../../../supabase/migrations/0006_booking_desk.sql?raw';
 
 /**
  * Nothing connects and nothing throws when this module is imported: the build
@@ -111,21 +112,39 @@ const seedGallery = [
 ];
 
 /**
- * Whether the schema is already the current one. The last thing the migrations
- * create is the bookings overlap constraint, so its presence means every step
- * before it has run.
+ * The migration number the code in this build expects. Bump it in the same
+ * commit as every new migration file, and make that file write the same number
+ * into `schema_meta`.
+ */
+const SCHEMA_VERSION = 6;
+
+/**
+ * Whether the database has already had this build's migrations applied.
  *
  * This exists to keep the common case off the DDL path entirely. A boot
- * against an up-to-date database then costs one cheap SELECT instead of five
+ * against an up-to-date database then costs two cheap SELECTs instead of six
  * schema scripts, two seed inserts and the table locks they take.
+ *
+ * It reads a version the migrations themselves write. The earlier version of
+ * this check looked for the 0005 overlap constraint, which silently made every
+ * later migration unreachable on any database that already had it — a trap
+ * worth not leaving in place twice.
  */
 async function alreadyCurrent(sql: Sql): Promise<boolean> {
-	const [row] = await sql<{ ok: boolean }[]>`
-		SELECT EXISTS (
-			SELECT 1 FROM pg_constraint WHERE conname = 'bookings_no_overlap'
-		) AS ok
+	/*
+	 * Two statements, not one: Postgres resolves every relation in a statement
+	 * when it parses it, so a `select … from schema_meta` guarded by a CASE
+	 * still fails on a database where the table does not exist yet.
+	 */
+	const [table] = await sql<{ present: boolean }[]>`
+		SELECT to_regclass('public.schema_meta') IS NOT NULL AS present
 	`;
-	return row?.ok ?? false;
+	if (!table?.present) return false;
+
+	const [row] = await sql<{ version: number }[]>`
+		SELECT COALESCE(max(version), 0)::int AS version FROM schema_meta
+	`;
+	return (row?.version ?? 0) >= SCHEMA_VERSION;
 }
 
 /**
@@ -186,6 +205,7 @@ async function runSchema(sql: Sql) {
 	// already be there.
 	await sql.unsafe(schema0004);
 	await sql.unsafe(schema0005);
+	await sql.unsafe(schema0006);
 
 }
 
