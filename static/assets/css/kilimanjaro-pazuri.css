@@ -6591,3 +6591,1168 @@ img {
 .kp-diary__swatch--block {
 	background: repeating-linear-gradient(135deg, #dde8f0, #dde8f0 3px, #cfdde8 3px, #cfdde8 6px);
 }
+
+/* ===================================================================== *
+ * ADMINISTRATION
+ *
+ * A working tool, not a page of the website. Three rules decide the rest:
+ *
+ *  1. Data is set in the UI sans with tabular figures. The display serif
+ *     renders 1 as a seriffed I, so a count of one read as a Roman
+ *     numeral — unacceptable in a column of numbers.
+ *  2. The brand blue means one of two things only: this is where you are,
+ *     or this is the action. Everything else is ink, rule and paper.
+ *  3. One fact, one place. Pills around every field turned each row into
+ *     a bag of badges; alignment carries that job instead.
+ * ===================================================================== */
+
+.kpa {
+	--kpa-ink: #16324c;
+	--kpa-ink-soft: #5c7489;
+	--kpa-ink-faint: #8aa0b2;
+	--kpa-line: #e3ecf3;
+	--kpa-line-soft: #eef4f8;
+	--kpa-paper: #ffffff;
+	--kpa-tint: #f6fafc;
+	--kpa-accent: #0f4d92;
+
+	/* Status, carried by hue and word together — never hue alone. */
+	--kpa-wait: #a8690a;
+	--kpa-wait-bg: #fdf4e6;
+	--kpa-good: #1d6b4f;
+	--kpa-good-bg: #e9f5ef;
+	--kpa-stop: #a33a32;
+	--kpa-stop-bg: #fbeeed;
+	--kpa-mute: #5c7489;
+	--kpa-mute-bg: #eef3f7;
+
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-height: 100vh;
+	background: var(--kpa-paper);
+	color: var(--kpa-ink);
+	font-family: var(--zoomvilla-body-font, 'Readex Pro', system-ui, sans-serif);
+}
+
+/* ---- the rail ------------------------------------------------------- */
+
+.kpa__rail {
+	background: var(--kpa-tint);
+	border-bottom: 1px solid var(--kpa-line);
+	padding: 16px 20px;
+}
+
+.kpa__brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	text-decoration: none;
+	margin-bottom: 18px;
+}
+
+.kpa__brand img {
+	width: 92px;
+	height: auto;
+}
+
+.kpa__brand__sub {
+	font-size: 10px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--kpa-ink-faint);
+	padding-left: 10px;
+	border-left: 1px solid var(--kpa-line);
+}
+
+@media (min-width: 1024px) {
+	.kpa__brand {
+		display: block;
+		margin-bottom: 26px;
+	}
+
+	.kpa__brand img {
+		width: 116px;
+		display: block;
+	}
+
+	.kpa__brand__sub {
+		display: block;
+		margin-top: 8px;
+		padding-left: 0;
+		border-left: 0;
+	}
+}
+
+.kpa__group {
+	margin: 16px 0 6px;
+	font-size: 10px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--kpa-ink-faint);
+}
+
+.kpa__nav {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.kpa__link {
+	display: block;
+	padding: 8px 12px;
+	border-radius: 7px;
+	font-size: 14px;
+	line-height: 1.3;
+	color: var(--kpa-ink-soft);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background 0.14s ease, color 0.14s ease;
+}
+
+.kpa__link:hover {
+	background: #e7f0f7;
+	color: var(--kpa-ink);
+}
+
+/* Where you are: paper lifted off the tint, ink at full strength. */
+.kpa__link--on,
+.kpa__link--on:hover {
+	background: var(--kpa-paper);
+	color: var(--kpa-accent);
+	font-weight: 600;
+	box-shadow: inset 2px 0 0 var(--kpa-accent);
+}
+
+.kpa__rail__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	margin-top: 18px;
+	padding-top: 14px;
+	border-top: 1px solid var(--kpa-line);
+}
+
+.kpa__quiet {
+	font-size: 13px;
+	color: var(--kpa-ink-soft);
+	text-decoration: none;
+	border-bottom: 1px solid transparent;
+}
+
+.kpa__quiet:hover {
+	color: var(--kpa-ink);
+	border-bottom-color: currentColor;
+}
+
+.kpa__quiet--button {
+	background: none;
+	border: 0;
+	border-bottom: 1px solid transparent;
+	padding: 0;
+	cursor: pointer;
+	/* Not `font: inherit` — the shorthand reset the 13px set just above and
+	   Sign out came out three pixels larger than everything beside it. */
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: inherit;
+	color: var(--kpa-ink-soft);
+}
+
+.kpa__who {
+	margin: 0;
+	font-size: 12px;
+	color: var(--kpa-ink-faint);
+}
+
+.kpa__main {
+	padding: 26px 20px 60px;
+	min-width: 0;
+}
+
+@media (min-width: 1024px) {
+	.kpa {
+		grid-template-columns: 248px minmax(0, 1fr);
+	}
+
+	.kpa__rail {
+		position: sticky;
+		top: 0;
+		align-self: start;
+		height: 100vh;
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+		border-bottom: 0;
+		border-right: 1px solid var(--kpa-line);
+		padding: 26px 18px;
+	}
+
+	.kpa__nav {
+		flex-direction: column;
+		flex-wrap: nowrap;
+		gap: 2px;
+	}
+
+	.kpa__rail__foot {
+		margin-top: auto;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.kpa__main {
+		padding: 34px 40px 80px;
+	}
+
+	/*
+	 * A measure. Stretched the full width of a large screen, Room sat a hand's
+	 * width from Stay and the eye lost the row it was reading.
+	 */
+	.kpa__main > * {
+		max-width: 1180px;
+	}
+}
+
+/* ---- page furniture -------------------------------------------------- */
+
+.kpa-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 24px;
+	padding-bottom: 18px;
+	border-bottom: 1px solid var(--kpa-line);
+}
+
+/* The one place the display face earns its keep. */
+.kpa-head__title {
+	margin: 0;
+	font-family: var(--zoomvilla-heading-font);
+	font-size: 30px;
+	line-height: 1.15;
+	color: var(--kpa-ink);
+}
+
+.kpa-head__sub {
+	margin: 4px 0 0;
+	font-size: 14px;
+	color: var(--kpa-ink-soft);
+}
+
+.kpa-head__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* ---- buttons: exactly three weights ---------------------------------- */
+
+.kpa-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 9px 16px;
+	border-radius: 8px;
+	border: 1px solid transparent;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.kpa-btn--primary {
+	background: var(--kpa-accent);
+	border-color: var(--kpa-accent);
+	color: #fff;
+}
+
+.kpa-btn--primary:hover {
+	background: #0a3868;
+	border-color: #0a3868;
+	color: #fff;
+}
+
+.kpa-btn--second {
+	background: var(--kpa-paper);
+	border-color: var(--kpa-line);
+	color: var(--kpa-ink);
+}
+
+.kpa-btn--second:hover {
+	border-color: #b9cfdf;
+	background: var(--kpa-tint);
+}
+
+.kpa-btn--quiet {
+	background: none;
+	color: var(--kpa-ink-soft);
+	padding: 7px 10px;
+}
+
+.kpa-btn--quiet:hover {
+	background: var(--kpa-line-soft);
+	color: var(--kpa-ink);
+}
+
+.kpa-btn--danger {
+	background: none;
+	color: var(--kpa-stop);
+	padding: 7px 10px;
+}
+
+.kpa-btn--danger:hover {
+	background: var(--kpa-stop-bg);
+}
+
+.kpa-btn--sm {
+	padding: 6px 11px;
+	font-size: 13px;
+}
+
+/* ---- the attention strip --------------------------------------------- */
+
+.kpa-flash {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 13px 16px;
+	border-radius: 9px;
+	border: 1px solid var(--kpa-line);
+	background: var(--kpa-tint);
+	font-size: 14px;
+	margin-bottom: 20px;
+	color: var(--kpa-ink);
+}
+
+.kpa-flash--good {
+	background: var(--kpa-good-bg);
+	border-color: #c6e4d5;
+	color: var(--kpa-good);
+}
+
+.kpa-flash--bad {
+	background: var(--kpa-stop-bg);
+	border-color: #f0cdc9;
+	color: var(--kpa-stop);
+}
+
+.kpa-flash strong {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- counts ---------------------------------------------------------- */
+
+.kpa-counts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+	gap: 1px;
+	background: var(--kpa-line);
+	border: 1px solid var(--kpa-line);
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 22px;
+}
+
+.kpa-count {
+	background: var(--kpa-paper);
+	padding: 12px 15px;
+	text-decoration: none;
+	display: block;
+	transition: background 0.14s ease;
+}
+
+.kpa-count:hover {
+	background: var(--kpa-tint);
+}
+
+.kpa-count__n {
+	display: block;
+	/* Sans, not the display serif: its 1 is a seriffed I. */
+	font-family: inherit;
+	font-size: 23px;
+	font-weight: 600;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	color: var(--kpa-ink);
+}
+
+.kpa-count__label {
+	display: block;
+	margin-top: 2px;
+	font-size: 12.5px;
+	color: var(--kpa-ink-soft);
+}
+
+/* The one that needs a person takes the colour; zero of them does not. */
+.kpa-count--wait .kpa-count__n {
+	color: var(--kpa-wait);
+}
+
+.kpa-count--zero .kpa-count__n {
+	color: var(--kpa-ink-faint);
+	font-weight: 500;
+}
+
+/* ---- filter row ------------------------------------------------------ */
+
+.kpa-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 18px;
+}
+
+.kpa-tab {
+	padding: 6px 13px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	font-size: 13.5px;
+	color: var(--kpa-ink-soft);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.kpa-tab:hover {
+	background: var(--kpa-line-soft);
+	color: var(--kpa-ink);
+}
+
+.kpa-tab--on,
+.kpa-tab--on:hover {
+	background: var(--kpa-accent);
+	border-color: var(--kpa-accent);
+	color: #fff;
+}
+
+.kpa-bar__spacer {
+	margin-left: auto;
+}
+
+/* ---- panels ---------------------------------------------------------- */
+
+.kpa-panel {
+	border: 1px solid var(--kpa-line);
+	border-radius: 10px;
+	background: var(--kpa-paper);
+	margin-bottom: 14px;
+	overflow: hidden;
+}
+
+.kpa-panel > summary {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 13px 16px;
+	cursor: pointer;
+	font-size: 14.5px;
+	font-weight: 500;
+	color: var(--kpa-ink);
+	list-style: none;
+	background: var(--kpa-paper);
+}
+
+.kpa-panel > summary::-webkit-details-marker {
+	display: none;
+}
+
+/* A rotating caret, so open and shut are legible without reading. */
+.kpa-panel > summary::before {
+	content: '';
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--kpa-ink-faint);
+	border-bottom: 1.5px solid var(--kpa-ink-faint);
+	transform: rotate(-45deg);
+	transition: transform 0.16s ease;
+	flex: 0 0 auto;
+}
+
+.kpa-panel[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.kpa-panel[open] > summary {
+	border-bottom: 1px solid var(--kpa-line);
+	background: var(--kpa-tint);
+}
+
+.kpa-panel__body {
+	padding: 18px 16px 20px;
+}
+
+.kpa-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 14px 16px;
+	margin-bottom: 14px;
+}
+
+.kpa-grid--wide {
+	grid-template-columns: 1fr;
+}
+
+/* ---- the table ------------------------------------------------------- */
+
+.kpa-sheet {
+	border: 1px solid var(--kpa-line);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--kpa-paper);
+	/* Without these the table inside sets the width of everything above it. */
+	min-width: 0;
+	max-width: 100%;
+}
+
+.kpa-scroll {
+	overflow-x: auto;
+	min-width: 0;
+	max-width: 100%;
+	/* Momentum scrolling, and a scrollbar that does not sit on the content. */
+	scrollbar-width: thin;
+}
+
+.kpa-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.kpa-table th {
+	text-align: left;
+	padding: 11px 16px;
+	background: var(--kpa-tint);
+	border-bottom: 1px solid var(--kpa-line);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--kpa-ink-faint);
+	white-space: nowrap;
+}
+
+.kpa-table td {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--kpa-line-soft);
+	vertical-align: top;
+}
+
+.kpa-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.kpa-table tbody tr:hover td {
+	background: #fafdfe;
+}
+
+.kpa-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* A stay that has already happened recedes rather than shouting. */
+.kpa-table tr.kpa-past td {
+	color: var(--kpa-ink-faint);
+}
+
+.kpa-table tr.kpa-past .kpa-who__name {
+	font-weight: 500;
+}
+
+.kpa-who__name {
+	font-weight: 600;
+	color: var(--kpa-ink);
+}
+
+.kpa-who__line {
+	display: block;
+	font-size: 13px;
+	color: var(--kpa-ink-soft);
+	margin-top: 2px;
+}
+
+.kpa-who__line a {
+	color: inherit;
+	text-decoration: none;
+	border-bottom: 1px solid var(--kpa-line);
+}
+
+.kpa-who__line a:hover {
+	color: var(--kpa-accent);
+	border-bottom-color: currentColor;
+}
+
+.kpa-ref {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: var(--kpa-ink);
+}
+
+.kpa-sub {
+	display: block;
+	margin-top: 3px;
+	font-size: 12px;
+	color: var(--kpa-ink-faint);
+}
+
+.kpa-stay {
+	white-space: nowrap;
+}
+
+.kpa-stay__to {
+	color: var(--kpa-ink-soft);
+}
+
+/* ---- status: a dot and a word, once per row -------------------------- */
+
+.kpa-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px 3px 7px;
+	border-radius: 999px;
+	font-size: 12.5px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.kpa-state::before {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	flex: 0 0 auto;
+}
+
+.kpa-state--pending   { color: var(--kpa-wait); background: var(--kpa-wait-bg); }
+.kpa-state--confirmed { color: var(--kpa-good); background: var(--kpa-good-bg); }
+.kpa-state--declined,
+.kpa-state--cancelled { color: var(--kpa-stop); background: var(--kpa-stop-bg); }
+.kpa-state--blocked   { color: var(--kpa-mute); background: var(--kpa-mute-bg); }
+
+.kpa-row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 8px;
+}
+
+.kpa-empty {
+	padding: 48px 20px;
+	text-align: center;
+	color: var(--kpa-ink-soft);
+}
+
+.kpa-empty__title {
+	margin: 0 0 4px;
+	font-family: var(--zoomvilla-heading-font);
+	font-size: 20px;
+	color: var(--kpa-ink);
+}
+
+.kpa-empty p {
+	margin: 0;
+	font-size: 14px;
+}
+
+/* Moving a stay: tucked away, because it is rarer than confirming one. */
+.kpa-move {
+	margin-top: 8px;
+	font-size: 12.5px;
+}
+
+.kpa-move > summary {
+	cursor: pointer;
+	color: var(--kpa-ink-faint);
+	list-style: none;
+}
+
+.kpa-move > summary::-webkit-details-marker {
+	display: none;
+}
+
+.kpa-move > summary:hover {
+	color: var(--kpa-accent);
+}
+
+.kpa-move__form {
+	display: grid;
+	gap: 5px;
+	margin-top: 9px;
+	padding: 11px;
+	border: 1px solid var(--kpa-line);
+	border-radius: 8px;
+	background: var(--kpa-tint);
+	min-width: 164px;
+}
+
+.kpa-move__form label {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--kpa-ink-faint);
+}
+
+.kpa-move__form input {
+	width: 100%;
+	padding: 6px 8px;
+	border: 1px solid var(--kpa-line);
+	border-radius: 6px;
+	font: inherit;
+	font-size: 12.5px;
+	color: var(--kpa-ink);
+	background: var(--kpa-paper);
+}
+
+.kpa-move__form button {
+	margin-top: 4px;
+	width: 100%;
+}
+
+/* Actions sit in their own column: the status cell says what a booking is,
+   this one says what can be done about it. Mixing them stacked three
+   unrelated things in one narrow cell. */
+.kpa-acts {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.kpa-acts .kpa-row-actions {
+	margin-top: 0;
+	justify-content: flex-end;
+}
+
+.kpa-acts .kpa-move {
+	display: inline-block;
+	text-align: left;
+}
+
+.kpa-acts .kpa-move > summary {
+	text-align: right;
+}
+
+/* Visually hidden, still read aloud. */
+.kpa-vh {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* "Taken by us" / "Website" must not wrap: a two-line label made every
+   other row a different height. */
+.kpa-table .kpa-sub {
+	white-space: nowrap;
+}
+
+.kpa-room {
+	white-space: nowrap;
+}
+
+/* A guest's note can run long. One line, with the whole of it on hover,
+   keeps the rows an even height and the column scannable. */
+.kpa-note {
+	display: block;
+	max-width: 24ch;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-style: italic;
+}
+
+/* ---- the diary grid -------------------------------------------------- */
+
+.kpa-diary {
+	border-collapse: collapse;
+	font-size: 12.5px;
+	width: 100%;
+}
+
+.kpa-diary th,
+.kpa-diary td {
+	padding: 0;
+}
+
+/* The room name stays put while the month scrolls under it. */
+.kpa-diary__room {
+	position: sticky;
+	left: 0;
+	z-index: 2;
+	background: var(--kpa-tint);
+	border-right: 1px solid var(--kpa-line);
+	text-align: left;
+	padding: 9px 14px;
+	white-space: nowrap;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--kpa-ink);
+}
+
+thead .kpa-diary__room {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--kpa-ink-faint);
+	border-bottom: 1px solid var(--kpa-line);
+}
+
+.kpa-diary__dayhead {
+	min-width: 28px;
+	padding: 8px 0;
+	text-align: center;
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--kpa-ink-faint);
+	background: var(--kpa-tint);
+	border-bottom: 1px solid var(--kpa-line);
+	border-left: 1px solid var(--kpa-line-soft);
+}
+
+.kpa-diary__dayhead--weekend {
+	color: var(--kpa-ink-soft);
+	background: #eef5fa;
+}
+
+.kpa-diary__dayhead--today {
+	background: var(--kpa-accent);
+	color: #fff;
+}
+
+.kpa-diary tbody tr + tr th,
+.kpa-diary tbody tr + tr td {
+	border-top: 1px solid var(--kpa-line-soft);
+}
+
+.kpa-diary__gap {
+	border-left: 1px solid var(--kpa-line-soft);
+	background:
+		repeating-linear-gradient(
+			90deg,
+			transparent,
+			transparent 27px,
+			var(--kpa-line-soft) 27px,
+			var(--kpa-line-soft) 28px
+		);
+	height: 38px;
+}
+
+/*
+ * One bar per stay, inset a little so neighbouring stays read as two things
+ * rather than one continuous block.
+ */
+.kpa-diary__bar {
+	height: 38px;
+	padding: 4px 2px;
+	border-left: 1px solid var(--kpa-line-soft);
+}
+
+.kpa-diary__barlabel {
+	display: block;
+	height: 100%;
+	border-radius: 5px;
+	padding: 0 9px;
+	line-height: 30px;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.kpa-diary__bar--confirmed .kpa-diary__barlabel {
+	background: var(--kpa-accent);
+	color: #fff;
+}
+
+.kpa-diary__bar--pending .kpa-diary__barlabel {
+	background: var(--kpa-wait-bg);
+	color: var(--kpa-wait);
+	box-shadow: inset 0 0 0 1px #edd6ad;
+}
+
+.kpa-diary__bar--block .kpa-diary__barlabel {
+	background: repeating-linear-gradient(
+		135deg,
+		#e6eef4,
+		#e6eef4 4px,
+		#d9e4ed 4px,
+		#d9e4ed 8px
+	);
+	color: var(--kpa-ink-soft);
+	font-style: italic;
+}
+
+.kpa-diary__sold {
+	padding: 8px 12px;
+	text-align: center;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	background: var(--kpa-tint);
+	border-left: 1px solid var(--kpa-line);
+	color: var(--kpa-ink);
+}
+
+thead .kpa-diary__sold {
+	font-size: 11px;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--kpa-ink-faint);
+	border-bottom: 1px solid var(--kpa-line);
+}
+
+.kpa-diary__key {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 18px;
+	margin-top: 14px;
+	font-size: 12.5px;
+	color: var(--kpa-ink-soft);
+}
+
+.kpa-diary__key span {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.kpa-diary__swatch {
+	width: 14px;
+	height: 14px;
+	border-radius: 4px;
+	display: inline-block;
+	border: 1px solid var(--kpa-line);
+}
+
+.kpa-diary__swatch--confirmed {
+	background: var(--kpa-accent);
+	border-color: var(--kpa-accent);
+}
+
+.kpa-diary__swatch--pending {
+	background: var(--kpa-wait-bg);
+	border-color: #edd6ad;
+}
+
+.kpa-diary__swatch--block {
+	background: repeating-linear-gradient(135deg, #e6eef4, #e6eef4 3px, #d9e4ed 3px, #d9e4ed 6px);
+}
+
+.kpa-diary__swatch--free {
+	background: var(--kpa-paper);
+}
+
+/* The month scrolls sideways on a narrow screen; the total stays in view,
+   like the room name on the other side. */
+.kpa-diary__sold {
+	position: sticky;
+	right: 0;
+	z-index: 2;
+	box-shadow: -1px 0 0 var(--kpa-line);
+}
+
+/* ---- the rail on a phone --------------------------------------------- *
+ * The villa checks this on a telephone between other jobs. A rail that
+ * fills the screen before the first booking is no use there: the groups
+ * become one scrolling row, and the sign-out line shrinks to a footnote.
+ */
+@media (max-width: 1023px) {
+	.kpa__rail {
+		padding: 12px 16px 10px;
+	}
+
+	.kpa__brand img {
+		width: 80px;
+	}
+
+	.kpa__brand__sub {
+		font-size: 9px;
+	}
+
+	.kpa__group {
+		margin: 10px 0 4px;
+		font-size: 9px;
+	}
+
+	/* One row per group, scrolled rather than wrapped, so the rail keeps a
+	   predictable height however many pages there are. */
+	.kpa__nav {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin: 0 -16px;
+		padding: 0 16px 2px;
+	}
+
+	.kpa__nav::-webkit-scrollbar {
+		display: none;
+	}
+
+	.kpa__link {
+		padding: 6px 11px;
+		font-size: 13.5px;
+	}
+
+	.kpa__rail__foot {
+		margin-top: 12px;
+		padding-top: 10px;
+		gap: 14px;
+	}
+
+	.kpa__quiet,
+	.kpa__quiet--button,
+	.kpa__who {
+		font-size: 12px;
+	}
+
+	.kpa__main {
+		padding: 20px 16px 56px;
+	}
+
+	.kpa-head__title {
+		font-size: 25px;
+	}
+
+	.kpa-head {
+		margin-bottom: 18px;
+		padding-bottom: 14px;
+	}
+
+	.kpa-counts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* ---- the bookings table on a phone ----------------------------------- *
+ * Six columns do not fit on a telephone, and a table you have to drag
+ * sideways is unusable with one thumb. Each booking becomes a card: the
+ * guest leads, the rest are labelled pairs, and the actions sit at the
+ * foot where a thumb reaches them.
+ */
+@media (max-width: 767px) {
+	.kpa-sheet {
+		border: 0;
+		background: none;
+		border-radius: 0;
+	}
+
+	.kpa-scroll {
+		overflow-x: visible;
+	}
+
+	.kpa-table,
+	.kpa-table tbody,
+	.kpa-table td {
+		display: block;
+		width: auto;
+	}
+
+	/* A column, so the guest can be ordered above the reference. */
+	.kpa-table tr {
+		display: flex;
+		flex-direction: column;
+		width: auto;
+	}
+
+	.kpa-table thead {
+		/* The labels move onto each cell, so the header row has no job. */
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+	}
+
+	.kpa-table tr {
+		border: 1px solid var(--kpa-line);
+		border-radius: 10px;
+		background: var(--kpa-paper);
+		padding: 14px 15px;
+		margin-bottom: 10px;
+	}
+
+	.kpa-table tbody tr:hover td {
+		background: none;
+	}
+
+	.kpa-table td {
+		border: 0;
+		padding: 0;
+	}
+
+	/* The guest, then the reference, then the labelled facts. */
+	.kpa-table td:nth-child(2) {
+		order: -1;
+	}
+
+	.kpa-table td[data-label] {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 14px;
+		padding: 7px 0;
+		border-top: 1px dashed var(--kpa-line-soft);
+		text-align: left;
+	}
+
+	.kpa-table td[data-label]::before {
+		content: attr(data-label);
+		flex: 0 0 auto;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kpa-ink-faint);
+	}
+
+	.kpa-table td:first-child {
+		padding-bottom: 8px;
+	}
+
+	.kpa-note {
+		max-width: 100%;
+	}
+
+	.kpa-acts {
+		text-align: left;
+		padding-top: 11px;
+		margin-top: 4px;
+		border-top: 1px solid var(--kpa-line-soft);
+		white-space: normal;
+	}
+
+	.kpa-acts .kpa-row-actions {
+		justify-content: flex-start;
+	}
+
+	.kpa-acts .kpa-move > summary {
+		text-align: left;
+	}
+
+	/* A thumb needs a bigger target than a mouse does. */
+	.kpa-btn--sm {
+		padding: 8px 14px;
+		font-size: 13.5px;
+	}
+}
